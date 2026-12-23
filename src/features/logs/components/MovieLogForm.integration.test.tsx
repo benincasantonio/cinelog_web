@@ -2,6 +2,7 @@ vi.mock('@/features/movie/repositories/movies-repository', () => ({
 	resolveMovie: vi.fn(),
 }));
 
+import { NotificationProvider } from '@antoniobenincasa/ui';
 import {
 	act,
 	fireEvent,
@@ -17,6 +18,11 @@ import type { MovieRatingResponse } from '@/features/movie/models';
 import { getMovieRating } from '@/features/movie/repositories/movie-rating-repository';
 import { searchMovie } from '@/features/movie-search/models/movie-search.test-utils';
 import { search } from '@/features/movie-search/repositories';
+import {
+	alien,
+	arrival,
+} from '@/features/watchlist/models/watchlist.test-utils';
+import { useWatchlistStore } from '@/features/watchlist/stores';
 import type { LogListItem } from '../models';
 import { createLog, getLogs, updateLog } from '../repositories';
 import { useMovieLogDialogStore } from '../stores/movieLogDialogStore';
@@ -34,6 +40,12 @@ vi.mock('@/features/movie/repositories/movie-rating-repository', () => ({
 	getMovieRating: vi.fn(),
 }));
 vi.mock('@/features/movie-search/repositories', () => ({ search: vi.fn() }));
+vi.mock('@/features/watchlist/repositories', () => ({
+	listWatchlist: vi.fn(),
+	removeFromWatchlist: vi.fn(),
+	getWatchlistStatus: vi.fn(),
+	addToWatchlist: vi.fn(),
+}));
 vi.mock('react-i18next', () => {
 	const t = (key: string, params?: { value: number }) =>
 		key === 'RateMovie.optionLabel' ? `Score ${params?.value}` : key;
@@ -339,6 +351,61 @@ describe('movie-level rating in the log form', () => {
 	});
 });
 
+describe('watchlist update after logging', () => {
+	const created = {
+		id: 'new-log',
+		movieId: alien.movieId,
+		dateWatched: '2026-09-13',
+	};
+
+	beforeEach(() => {
+		useWatchlistStore.setState({ items: [alien, arrival] });
+	});
+
+	it('drops the logged movie and hands the created log to the caller', async () => {
+		const response = { ...created, removedFromWatchlist: true };
+		vi.mocked(createLog).mockResolvedValue(response);
+		const onSuccess = vi.fn();
+		render(<MovieLogForm onSuccess={onSuccess} />);
+
+		submit();
+
+		await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(response));
+		expect(useWatchlistStore.getState().items).toEqual([arrival]);
+	});
+
+	it('keeps the watchlist when the logged movie was not in it', async () => {
+		vi.mocked(createLog).mockResolvedValue({
+			...created,
+			removedFromWatchlist: false,
+		});
+		const onSuccess = vi.fn();
+		render(<MovieLogForm onSuccess={onSuccess} />);
+
+		submit();
+
+		await waitFor(() => expect(onSuccess).toHaveBeenCalled());
+		expect(useWatchlistStore.getState().items).toEqual([alien, arrival]);
+	});
+
+	it('drops the logged movie even if the form closed while saving', async () => {
+		let finish!: (log: typeof created & { removedFromWatchlist: true }) => void;
+		vi.mocked(createLog).mockReturnValue(
+			new Promise((resolve) => {
+				finish = resolve;
+			})
+		);
+		const { unmount } = render(<MovieLogForm />);
+		submit();
+		await waitFor(() => expect(createLog).toHaveBeenCalledOnce());
+
+		unmount();
+		await act(async () => finish({ ...created, removedFromWatchlist: true }));
+
+		expect(useWatchlistStore.getState().items).toEqual([arrival]);
+	});
+});
+
 it('refreshes every viewing of the same movie after saving from the dialog', async () => {
 	useMovieLogDialogStore.setState({
 		isOpen: false,
@@ -360,10 +427,12 @@ it('refreshes every viewing of the same movie after saving from the dialog', asy
 			totalRewatches: 1,
 		});
 	render(
-		<MemoryRouter>
-			<MoviesWatched handle="owner" />
-			<CreateMovieLogDialog />
-		</MemoryRouter>
+		<NotificationProvider>
+			<MemoryRouter>
+				<MoviesWatched handle="owner" />
+				<CreateMovieLogDialog />
+			</MemoryRouter>
+		</NotificationProvider>
 	);
 	await waitFor(() => expect(screen.getAllByText('8.0')).toHaveLength(2));
 	act(() => useMovieLogDialogStore.getState().open({ movieToEdit: editLog }));

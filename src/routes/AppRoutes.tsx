@@ -38,6 +38,9 @@ const ProfileStatsPage = lazy(
 const NotificationsPage = lazy(
 	() => import('@/features/notifications/pages/NotificationsPage')
 );
+const WatchlistPage = lazy(
+	() => import('@/features/watchlist/pages/WatchlistPage')
+);
 
 export const AppRoutes = () => {
 	const authenticatedStatus = useAuthStore(
@@ -81,6 +84,11 @@ export const AppRoutes = () => {
 							path="/notifications"
 							id="notifications"
 							element={<NotificationsPage />}
+						/>
+						<Route
+							path="/watchlist"
+							id="watchlist"
+							element={<WatchlistPage />}
 						/>
 						<Route path="/profile/:handle" element={<ProfilePage />}>
 							<Route index element={<ProfileOverviewPage />} />

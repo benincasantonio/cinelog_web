@@ -201,7 +201,8 @@
 		"submitCreate": "Log Movie",
 		"submittingCreate": "Logging Movie...",
 		"submitUpdate": "Update Log",
-		"submittingUpdate": "Updating Log..."
+		"submittingUpdate": "Updating Log...",
+		"removedFromWatchlist": "Movie logged and removed from your watchlist."
 	},
 	"CreateMovieLogButton": {
 		"logMovie": "Log a Movie"
@@ -253,6 +254,7 @@
 	"Navbar": {
 		"home": "Home",
 		"search": "Search",
+		"watchlist": "Watchlist",
 		"theme": "Theme",
 		"login": "Login",
 		"register": "Register",
@@ -412,5 +414,38 @@
 		"searchAgain": "Search again",
 		"choose": "Choose a movie",
 		"clear": "Clear selection"
+	},
+	"WatchlistPage": {
+		"pageTitle": "Cinelog - Watchlist",
+		"title": "Watchlist",
+		"subtitle": "Movies you want to watch. Only you can see this list.",
+		"loading": "Loading your watchlist...",
+		"error": "Failed to load your watchlist",
+		"retry": "Try again",
+		"loadMore": "Load more",
+		"emptyTitle": "Your watchlist is empty",
+		"emptyDescription": "Find a movie and add it here to watch later.",
+		"searchMovies": "Search movies",
+		"removed": "{{title}} was removed from your watchlist.",
+		"removeError": "Could not remove {{title}} from your watchlist."
+	},
+	"WatchlistViewToggle": {
+		"label": "Choose view",
+		"list": "List view",
+		"grid": "Grid view"
+	},
+	"WatchlistItem": {
+		"added": "Added {{date}}",
+		"logMovie": "Log Movie",
+		"remove": "Remove from watchlist",
+		"moreOptions": "More options for {{title}}"
+	},
+	"WatchlistButton": {
+		"add": "Add to watchlist",
+		"inWatchlist": "In watchlist",
+		"remove": "In watchlist, remove",
+		"added": "Added {{date}}",
+		"addError": "Could not add the movie to your watchlist.",
+		"removeError": "Could not remove the movie from your watchlist."
 	}
 }

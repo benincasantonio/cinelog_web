@@ -23,6 +23,12 @@ const { search, resolveMovie, save, rating } = vi.hoisted(() => ({
 	rating: vi.fn(),
 }));
 vi.mock('@/features/movie-search/repositories', () => ({ search }));
+vi.mock('@/features/watchlist/repositories', () => ({
+	listWatchlist: vi.fn(),
+	removeFromWatchlist: vi.fn(),
+	getWatchlistStatus: vi.fn(),
+	addToWatchlist: vi.fn(),
+}));
 vi.mock('@/features/movie/repositories/movies-repository', () => ({
 	resolveMovie,
 }));
