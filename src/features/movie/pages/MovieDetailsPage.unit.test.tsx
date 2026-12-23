@@ -63,6 +63,12 @@ vi.mock('@/features/logs/stores', () => ({
 	) => selector(movieLogDialogState),
 }));
 
+vi.mock('@/features/watchlist/components', () => ({
+	WatchlistButton: ({ movieId }: { movieId: string }) => (
+		<div data-testid="watchlist-button">{movieId}</div>
+	),
+}));
+
 vi.mock('../stores/useMovieRatingStore', () => ({
 	useMovieRatingStore: (
 		selector: (state: typeof movieRatingState) => unknown
@@ -188,6 +194,10 @@ describe('MovieDetailsPage', () => {
 		expect(screen.getByText('MovieDetailsPage.noOverview')).toBeInTheDocument();
 		fireEvent.click(screen.getByText('MovieDetailsPage.rate'));
 		expect(movieRatingState.openModal).toHaveBeenCalledWith(
+			'a0000000-0000-4000-8000-000000000010'
+		);
+
+		expect(screen.getByTestId('watchlist-button')).toHaveTextContent(
 			'a0000000-0000-4000-8000-000000000010'
 		);
 

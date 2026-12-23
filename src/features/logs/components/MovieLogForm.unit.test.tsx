@@ -23,7 +23,7 @@ const { mockMovieLogDialogStore, mockMovieLogStore, mockSearch } = vi.hoisted(
 		const mockMovieLogStore = create(() => ({
 			isLoading: false,
 			error: null,
-			createLog: vi.fn().mockResolvedValue(undefined),
+			createLog: vi.fn().mockResolvedValue({ id: 'new-log' }),
 			updateLog: vi.fn().mockResolvedValue(undefined),
 			clearError: vi.fn(),
 		}));
@@ -54,6 +54,13 @@ vi.mock('@/features/movie/repositories/movie-rating-repository', () => ({
 				/* Keep the lookup pending for this test. */
 			})
 	),
+}));
+
+vi.mock('@/features/watchlist/repositories', () => ({
+	listWatchlist: vi.fn(),
+	removeFromWatchlist: vi.fn(),
+	getWatchlistStatus: vi.fn(),
+	addToWatchlist: vi.fn(),
 }));
 
 // Mock movie search repository
@@ -242,7 +249,7 @@ describe('MovieLogForm', () => {
 		mockMovieLogStore.setState({
 			isLoading: false,
 			error: null,
-			createLog: vi.fn().mockResolvedValue(undefined),
+			createLog: vi.fn().mockResolvedValue({ id: 'new-log' }),
 			updateLog: vi.fn().mockResolvedValue(undefined),
 			clearError: vi.fn(),
 		});

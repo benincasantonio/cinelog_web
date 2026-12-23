@@ -6,4 +6,6 @@ export type LogCreateResponse = {
 	posterPath?: string;
 	watchedWhere?: string;
 	movieRating?: number | null;
+	/** Only returned when the log is created. */
+	removedFromWatchlist?: boolean;
 };

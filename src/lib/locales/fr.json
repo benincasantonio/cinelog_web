@@ -201,7 +201,8 @@
 		"submitCreate": "Enregistrer le film",
 		"submittingCreate": "Enregistrement en cours...",
 		"submitUpdate": "Mettre à jour le journal",
-		"submittingUpdate": "Mise à jour en cours..."
+		"submittingUpdate": "Mise à jour en cours...",
+		"removedFromWatchlist": "Film enregistré et retiré de votre watchlist."
 	},
 	"CreateMovieLogButton": {
 		"logMovie": "Enregistrer un film"
@@ -253,6 +254,7 @@
 	"Navbar": {
 		"home": "Accueil",
 		"search": "Rechercher",
+		"watchlist": "Watchlist",
 		"theme": "Thème",
 		"login": "Connexion",
 		"register": "S'inscrire",
@@ -412,5 +414,38 @@
 		"searchAgain": "Relancer la recherche",
 		"choose": "Choisir un film",
 		"clear": "Effacer la sélection"
+	},
+	"WatchlistPage": {
+		"pageTitle": "Cinelog - Watchlist",
+		"title": "Watchlist",
+		"subtitle": "Les films que vous voulez voir. Vous seul pouvez voir cette liste.",
+		"loading": "Chargement de votre watchlist...",
+		"error": "Impossible de charger votre watchlist",
+		"retry": "Réessayer",
+		"loadMore": "Charger plus",
+		"emptyTitle": "Votre watchlist est vide",
+		"emptyDescription": "Trouvez un film et ajoutez-le ici pour le regarder plus tard.",
+		"searchMovies": "Rechercher des films",
+		"removed": "{{title}} a été retiré de votre watchlist.",
+		"removeError": "Impossible de retirer {{title}} de votre watchlist."
+	},
+	"WatchlistViewToggle": {
+		"label": "Choisir l'affichage",
+		"list": "Affichage en liste",
+		"grid": "Affichage en grille"
+	},
+	"WatchlistItem": {
+		"added": "Ajouté le {{date}}",
+		"logMovie": "Enregistrer",
+		"remove": "Retirer de la watchlist",
+		"moreOptions": "Plus d'options pour {{title}}"
+	},
+	"WatchlistButton": {
+		"add": "Ajouter à la watchlist",
+		"inWatchlist": "Dans la watchlist",
+		"remove": "Dans la watchlist, retirer",
+		"added": "Ajouté le {{date}}",
+		"addError": "Impossible d'ajouter le film à votre watchlist.",
+		"removeError": "Impossible de retirer le film de votre watchlist."
 	}
 }

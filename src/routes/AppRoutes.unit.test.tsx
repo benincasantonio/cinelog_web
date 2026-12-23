@@ -61,6 +61,9 @@ vi.mock('@/features/profile/pages/ProfileStatsPage', () => ({
 vi.mock('@/features/notifications/pages/NotificationsPage', () => ({
 	default: () => <div data-testid="notifications-page" />,
 }));
+vi.mock('@/features/watchlist/pages/WatchlistPage', () => ({
+	default: () => <div data-testid="watchlist-page" />,
+}));
 vi.mock('@antoniobenincasa/ui', () => ({
 	Spinner: () => <div data-testid="spinner" />,
 }));
@@ -88,6 +91,7 @@ describe('AppRoutes', () => {
 			import('@/features/profile/pages/ProfileSettingsPage'),
 			import('@/features/profile/pages/ProfileStatsPage'),
 			import('@/features/notifications/pages/NotificationsPage'),
+			import('@/features/watchlist/pages/WatchlistPage'),
 		]);
 	});
 
@@ -180,6 +184,7 @@ describe('AppRoutes', () => {
 			['/profile/neo/movie-watched', 'profile-movies-page'],
 			['/profile/neo/stats', 'profile-stats-page'],
 			['/notifications', 'notifications-page'],
+			['/watchlist', 'watchlist-page'],
 		];
 
 		const renders = cases.map(([entry]) =>

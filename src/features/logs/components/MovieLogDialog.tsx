@@ -7,6 +7,7 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
+	useNotification,
 } from '@antoniobenincasa/ui';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +17,7 @@ import { MovieLogForm } from './MovieLogForm';
 
 export const CreateMovieLogDialog = () => {
 	const { t } = useTranslation();
+	const { notify } = useNotification();
 	const [readySession, setReadySession] = useState<number | null>(null);
 	const sessionId = useMovieLogDialogStore((state) => state.sessionId);
 	const onReadyChange = useCallback(
@@ -66,8 +68,14 @@ export const CreateMovieLogDialog = () => {
 					formId="log-movie-form"
 					showSubmitButton={false}
 					onReadyChange={onReadyChange}
-					onSuccess={() => {
+					onSuccess={(createdLog) => {
 						close();
+						if (createdLog?.removedFromWatchlist) {
+							notify({
+								variant: 'success',
+								message: t('CreateMovieLogDialog.removedFromWatchlist'),
+							});
+						}
 					}}
 				/>
 

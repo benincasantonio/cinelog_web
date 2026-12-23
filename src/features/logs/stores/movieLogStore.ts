@@ -1,6 +1,10 @@
 import { create } from 'zustand';
 import { createLatestRequestGuard } from '@/lib/utilities/latest-request-guard';
-import type { LogCreateRequest, LogUpdateRequest } from '../models';
+import type {
+	LogCreateRequest,
+	LogCreateResponse,
+	LogUpdateRequest,
+} from '../models';
 import {
 	createLog,
 	deleteLog as deleteLogRepository,
@@ -11,7 +15,7 @@ interface MovieLogStore {
 	isLoading: boolean;
 	isDeleteMovieLogLoading: boolean;
 	error: string | null;
-	createLog: (data: LogCreateRequest) => Promise<void>;
+	createLog: (data: LogCreateRequest) => Promise<LogCreateResponse>;
 	updateLog: (logId: string, data: LogUpdateRequest) => Promise<void>;
 	deleteLog: (logId: string) => Promise<void>;
 	clearError: () => void;
@@ -31,7 +35,7 @@ export const useMovieLogStore = create<MovieLogStore>((set) => {
 				error: null,
 			});
 			try {
-				await createLog(data);
+				return await createLog(data);
 			} catch (error) {
 				const message =
 					error instanceof Error ? error.message : 'Failed to create movie log';

@@ -89,6 +89,19 @@ describe('useMovieLogStore', () => {
 			expect(result.current.error).toBeNull();
 		});
 
+		it('returns the created log', async () => {
+			const created: LogCreateResponse = {
+				id: '1',
+				...mockLogData,
+				removedFromWatchlist: true,
+			};
+			mockCreateLog.mockResolvedValueOnce(created);
+
+			await expect(
+				useMovieLogStore.getState().createLog(mockLogData)
+			).resolves.toEqual(created);
+		});
+
 		it('should set error on failed create', async () => {
 			const errorMessage = 'Network error';
 			mockCreateLog.mockRejectedValueOnce(new Error(errorMessage));

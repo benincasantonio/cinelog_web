@@ -3,25 +3,27 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Use vi.hoisted to ensure mock stores are available before vi.mock calls
-const { mockMovieLogDialogStore, mockMovieLogStore } = vi.hoisted(() => {
-	// biome-ignore lint/style/noCommonJs: require is needed inside vi.hoisted
-	const { create } = require('zustand');
+const { mockMovieLogDialogStore, mockMovieLogStore, mockNotify } = vi.hoisted(
+	() => {
+		// biome-ignore lint/style/noCommonJs: require is needed inside vi.hoisted
+		const { create } = require('zustand');
 
-	const mockMovieLogDialogStore = create(() => ({
-		isOpen: false,
-		prefilledMovie: null,
-		movieToEdit: null,
-		close: vi.fn(),
-		triggerUpdate: vi.fn(),
-	}));
+		const mockMovieLogDialogStore = create(() => ({
+			isOpen: false,
+			prefilledMovie: null,
+			movieToEdit: null,
+			close: vi.fn(),
+			triggerUpdate: vi.fn(),
+		}));
 
-	const mockMovieLogStore = create(() => ({
-		isLoading: false,
-		error: null,
-	}));
+		const mockMovieLogStore = create(() => ({
+			isLoading: false,
+			error: null,
+		}));
 
-	return { mockMovieLogDialogStore, mockMovieLogStore };
-});
+		return { mockMovieLogDialogStore, mockMovieLogStore, mockNotify: vi.fn() };
+	}
+);
 
 // Mock the stores first
 vi.mock('../stores', () => ({
@@ -41,12 +43,25 @@ vi.mock('./MovieLogForm', () => ({
 		onSuccess,
 	}: {
 		formId: string;
-		onSuccess?: () => void;
+		onSuccess?: (createdLog?: { removedFromWatchlist?: boolean }) => void;
 	}) => (
 		<form id={formId} data-testid="log-movie-form">
-			<button type="button" onClick={onSuccess} data-testid="trigger-success">
+			<button
+				type="button"
+				onClick={() => onSuccess?.()}
+				data-testid="trigger-success"
+			>
 				Trigger Success
 			</button>
+			{[true, false].map((removedFromWatchlist) => (
+				<button
+					type="button"
+					key={String(removedFromWatchlist)}
+					onClick={() => onSuccess?.({ removedFromWatchlist })}
+				>
+					{removedFromWatchlist ? 'created and removed' : 'created'}
+				</button>
+			))}
 		</form>
 	),
 }));
@@ -60,6 +75,7 @@ vi.mock('react-i18next', () => ({
 
 // Mock UI components from @antoniobenincasa/ui
 vi.mock('@antoniobenincasa/ui', () => ({
+	useNotification: () => ({ notify: mockNotify }),
 	Button: ({
 		children,
 		disabled,
@@ -289,6 +305,37 @@ describe('CreateMovieLogDialog', () => {
 			expect(
 				mockMovieLogDialogStore.getState().triggerUpdate
 			).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('Watchlist notice', () => {
+		beforeEach(() => {
+			mockNotify.mockClear();
+			mockMovieLogDialogStore.setState({ isOpen: true });
+		});
+
+		it('tells the user when the logged movie left the watchlist', () => {
+			render(<CreateMovieLogDialog />);
+
+			fireEvent.click(screen.getByText('created and removed'));
+
+			expect(mockNotify).toHaveBeenCalledWith({
+				variant: 'success',
+				message: 'CreateMovieLogDialog.removedFromWatchlist',
+			});
+			expect(mockMovieLogDialogStore.getState().close).toHaveBeenCalled();
+		});
+
+		it.each([
+			'created',
+			'Trigger Success',
+		])('stays quiet when nothing left the watchlist (%s)', (trigger) => {
+			render(<CreateMovieLogDialog />);
+
+			fireEvent.click(screen.getByText(trigger));
+
+			expect(mockNotify).not.toHaveBeenCalled();
+			expect(mockMovieLogDialogStore.getState().close).toHaveBeenCalled();
 		});
 	});
 

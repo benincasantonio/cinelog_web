@@ -22,10 +22,11 @@ import { useTranslation } from 'react-i18next';
 import { MovieRatingField } from '@/features/movie/components/MovieRatingField';
 import { getMovieRating } from '@/features/movie/repositories/movie-rating-repository';
 import { movieIdSchema } from '@/features/movie/schemas/movie-id.schema';
+import { useWatchlistStore } from '@/features/watchlist/stores';
 import './MovieLogForm.css';
 import { createLatestRequestGuard } from '@/lib/utilities/latest-request-guard';
 import { useLogMovieSelection } from '../hooks/useLogMovieSelection';
-import { WATCHED_WHERE_VALUES } from '../models';
+import { type LogCreateResponse, WATCHED_WHERE_VALUES } from '../models';
 import { type LogFormSchema, logFormSchema } from '../schemas';
 import { useMovieLogDialogStore } from '../stores';
 import { useMovieLogStore } from '../stores/movieLogStore';
@@ -33,7 +34,8 @@ import { useMovieLogStore } from '../stores/movieLogStore';
 interface MovieLogFormProps {
 	formId?: string;
 	showSubmitButton?: boolean;
-	onSuccess?: () => void;
+	/** Receives the new log, or nothing after an edit. */
+	onSuccess?: (createdLog?: LogCreateResponse) => void;
 	onReadyChange?: (ready: boolean) => void;
 }
 
@@ -63,6 +65,7 @@ export const MovieLogForm = ({
 	const clearError = useMovieLogStore((state) => state.clearError);
 
 	const movieToEdit = useMovieLogDialogStore((state) => state.movieToEdit);
+	const dropFromWatchlist = useWatchlistStore((state) => state.dropMovie);
 
 	const formValue = useMemo(
 		() => ({
@@ -160,6 +163,7 @@ export const MovieLogForm = ({
 				? { rating }
 				: {};
 		try {
+			let createdLog: LogCreateResponse | undefined;
 			if (movieToEdit) {
 				await updateLog(movieToEdit.id, {
 					dateWatched: data.dateWatched,
@@ -168,14 +172,17 @@ export const MovieLogForm = ({
 					...ratingChange,
 				});
 			} else {
-				await createLog({ ...logData, ...ratingChange });
+				createdLog = await createLog({ ...logData, ...ratingChange });
+				if (createdLog.removedFromWatchlist) {
+					dropFromWatchlist(createdLog.movieId);
+				}
 			}
 
 			triggerUpdate();
 			if (saveGuard.isStale(requestId)) return;
 			form.reset();
 			clearPrefilledMovie();
-			onSuccess?.();
+			onSuccess?.(createdLog);
 		} catch {
 			// Error is already set in the store
 		}
