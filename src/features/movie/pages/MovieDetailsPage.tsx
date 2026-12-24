@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMovieLogDialogStore } from '@/features/logs/stores';
+import { WatchlistButton } from '@/features/watchlist/components';
 import { MovieDetailsHero } from '../components/MovieDetailsHero';
 import { MovieGenres } from '../components/MovieGenres';
 import { MovieRuntime } from '../components/MovieRuntime';
@@ -168,6 +169,7 @@ const MovieDetailsPage = () => {
 							<Clapperboard className="w-4 h-4" />
 							<span>{t('MovieDetailsPage.logMovie')}</span>
 						</button>
+						<WatchlistButton movieId={movieId} />
 					</div>
 
 					{/* Overview */}

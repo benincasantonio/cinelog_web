@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	convertMinutesToTime,
+	formatMediumDate,
 	formatRelativeTime,
 	humanizeMinutes,
 } from './date-utils';
@@ -285,6 +286,20 @@ describe('date-utils', () => {
 			expect(formatRelativeTime('2026-07-18T10:28:00Z', 'it-IT', now)).toBe(
 				relative('it-IT', -2, 'minute')
 			);
+		});
+	});
+
+	describe('formatMediumDate', () => {
+		it.each([
+			['en-US', 'Dec 19, 2026'],
+			['it-IT', '19 dic 2026'],
+			['fr-FR', '19 déc. 2026'],
+		])('formats the date for %s', (locale, expected) => {
+			expect(formatMediumDate('2026-12-19T10:00:00Z', locale)).toBe(expected);
+		});
+
+		it('returns the input when it is not a date', () => {
+			expect(formatMediumDate('soon', 'en-US')).toBe('soon');
 		});
 	});
 });

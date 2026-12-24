@@ -261,4 +261,32 @@ describe('Navbar', () => {
 		fireEvent.click(screen.getByTestId('mobile-navbar-close'));
 		expect(screen.getByTestId('mobile-navbar')).toHaveTextContent('closed');
 	});
+
+	it('links to the watchlist only for authenticated users', () => {
+		const { rerender } = render(
+			<MemoryRouter>
+				<Navbar />
+			</MemoryRouter>
+		);
+		expect(
+			screen.queryByRole('link', { name: 'Navbar.watchlist' })
+		).not.toBeInTheDocument();
+		expect(screen.getByTestId('mobile-navbar-items')).not.toHaveTextContent(
+			'Navbar.watchlist'
+		);
+
+		navbarState.authenticatedStatus = true;
+		rerender(
+			<MemoryRouter>
+				<Navbar />
+			</MemoryRouter>
+		);
+
+		expect(
+			screen.getByRole('link', { name: 'Navbar.watchlist' })
+		).toHaveAttribute('href', '/watchlist');
+		expect(screen.getByTestId('mobile-navbar-items')).toHaveTextContent(
+			'Navbar.watchlist'
+		);
+	});
 });

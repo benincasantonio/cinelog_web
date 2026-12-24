@@ -45,6 +45,11 @@ export const Navbar = () => {
 			path: '/search',
 			visible: authenticatedStatus === true,
 		},
+		{
+			label: t('Navbar.watchlist'),
+			path: '/watchlist',
+			visible: authenticatedStatus === true,
+		},
 	];
 
 	const mobileNavbarItems: MobileNavbarItem[] = [
@@ -56,6 +61,11 @@ export const Navbar = () => {
 		{
 			name: t('Navbar.search'),
 			path: '/search',
+			visible: authenticatedStatus === true,
+		},
+		{
+			name: t('Navbar.watchlist'),
+			path: '/watchlist',
 			visible: authenticatedStatus === true,
 		},
 	];
