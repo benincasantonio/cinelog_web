@@ -65,7 +65,7 @@ describe('WatchlistButton', () => {
 			inWatchlist: false,
 			addedAt: null,
 		});
-		render(<WatchlistButton movieId={alien.movieId} />);
+		render(<WatchlistButton movieId={alien.movieId} showAddedAt={true} />);
 
 		await userEvent.click(await addButton());
 
@@ -89,11 +89,23 @@ describe('WatchlistButton', () => {
 			addedAt: alien.addedAt,
 		});
 
-		render(<WatchlistButton movieId={alien.movieId} />);
+		render(<WatchlistButton movieId={alien.movieId} showAddedAt={true} />);
 
 		expect(
 			await screen.findByText('WatchlistButton.added Dec 19, 2026')
 		).toBeInTheDocument();
+	});
+
+	it('does not show when the movie was added if showAddedAt is false', async () => {
+		getStatus.mockResolvedValue({
+			movieId: alien.movieId,
+			inWatchlist: true,
+			addedAt: alien.addedAt,
+		});
+
+		render(<WatchlistButton movieId={alien.movieId} showAddedAt={false} />);
+
+		expect(screen.queryByTestId('added-at')).not.toBeInTheDocument();
 	});
 
 	it.each([
