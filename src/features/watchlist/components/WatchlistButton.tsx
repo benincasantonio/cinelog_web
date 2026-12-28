@@ -8,9 +8,13 @@ import { useWatchlistStatusStore } from '../stores';
 
 interface WatchlistButtonProps {
 	movieId: string;
+	showAddedAt?: boolean;
 }
 
-export const WatchlistButton = ({ movieId }: WatchlistButtonProps) => {
+export const WatchlistButton = ({
+	movieId,
+	showAddedAt,
+}: WatchlistButtonProps) => {
 	const { t, i18n } = useTranslation();
 	const { notify } = useNotification();
 	const statusMovieId = useWatchlistStatusStore((state) => state.movieId);
@@ -76,8 +80,8 @@ export const WatchlistButton = ({ movieId }: WatchlistButtonProps) => {
 					)}
 				</span>
 			</button>
-			{inWatchlist && addedAt && (
-				<span>
+			{inWatchlist && addedAt && showAddedAt && (
+				<span data-testid="added-at">
 					{t('WatchlistButton.added', {
 						date: formatMediumDate(
 							addedAt,
